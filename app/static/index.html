@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Відео → SEO-пакет</title>
+<script src="/static/vue.global.prod.js"></script>
+<style>
+  :root {
+    --paper: #f6f4ef; --card: #ffffff; --ink: #1b1d21; --muted: #6a6f78; --line: #dedad1;
+    --accent: #0f5c4d; --accent-ink: #ffffff; --warn-bg: #fff4d6; --warn-ink: #6b4a00;
+    --bad-bg: #fde7e4; --bad-ink: #8a1f14; --ok-bg: #e3f2ec; --ok-ink: #0f5c4d;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+         font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  [v-cloak] { display: none; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 64px; }
+  header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap;
+           border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 18px; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  h3 { font-size: 14px; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .steps { display: flex; gap: 6px; font: 12px var(--mono); margin-left: auto; }
+  .steps span { padding: 3px 9px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: var(--card); }
+  .steps span.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1 1 240px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input[type=text], input[type=url], textarea, select {
+    width: 100%; font: inherit; color: inherit; background: #fff; border: 1px solid var(--line);
+    border-radius: 6px; padding: 8px 10px; }
+  textarea { resize: vertical; line-height: 1.45; }
+  input:focus, textarea:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { font: inherit; cursor: pointer; border-radius: 6px; padding: 8px 14px; border: 1px solid var(--ink);
+           background: var(--card); color: var(--ink); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  button.small { padding: 4px 10px; font-size: 13px; }
+  button:disabled { opacity: .5; cursor: default; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .mono { font-family: var(--mono); font-size: 12px; }
+  .note { border-radius: 6px; padding: 8px 10px; font-size: 13.5px; margin: 6px 0; }
+  .note.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .note.bad { background: var(--bad-bg); color: var(--bad-ink); }
+  .note.ok { background: var(--ok-bg); color: var(--ok-ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; background: var(--paper); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .grid3 { grid-template-columns: 1fr; } }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .count { float: right; font: 12px var(--mono); color: var(--muted); }
+  .count.over { color: var(--bad-ink); font-weight: 700; }
+  .preview { white-space: pre-wrap; border: 1px dashed var(--line); border-radius: 6px; padding: 10px; background: var(--paper); font-size: 14.5px; }
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; margin-top: 8px; }
+  .photos button { padding: 0; border: 2px solid transparent; overflow: hidden; background: #000; height: 84px; }
+  .photos button.sel { border-color: var(--accent); }
+  .photos img, .chosen img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .chosen { margin-top: 8px; }
+  .chosen img { height: auto; border-radius: 6px; }
+  details summary { cursor: pointer; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  td, th { text-align: left; vertical-align: top; border-top: 1px solid var(--line); padding: 5px 8px 5px 0; }
+  q { color: var(--muted); font-style: italic; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent);
+             border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+</style>
+</head>
+<body>
+<div id="app" class="wrap" v-cloak>
+  <header>
+    <h1>Відео → SEO-пакет для YouTube, Telegram і Facebook</h1>
+    <span class="muted mono" v-if="cfg">{{ cfg.whisper }} · {{ cfg.gen_model }} · перевірка {{ cfg.check_model }}</span>
+    <div class="steps">
+      <span :class="{on: step === 1}">1 Відео</span>
+      <span :class="{on: step === 2}">2 Транскрипт</span>
+      <span :class="{on: step === 3}">3 Пакети</span>
+    </div>
+  </header>
+
+  <div class="note bad" v-if="error" role="alert">{{ error }} <button class="small" @click="error = ''">Закрити</button></div>
+  <div class="note warn" v-if="cfg && !cfg.has_api_key">У .env не задано ANTHROPIC_API_KEY: транскрипція працюватиме, генерація ні.</div>
+  <div class="note warn" v-if="missingStyles.length">
+    Немає зразків постів для: {{ missingStyles.join(', ') }}. Без них модель пише лише за описом стилю. Заповніть файли в app/style/ (див. README).
+  </div>
+
+  <!-- Етап 1 -->
+  <section class="card" v-if="step === 1">
+    <h2>1. Завантажте відео</h2>
+    <div v-if="!job">
+      <label for="file">Файл відео або аудіо</label>
+      <input id="file" type="file" accept="video/*,audio/*" @change="file = $event.target.files[0]">
+      <label for="url">або посилання на YouTube</label>
+      <input id="url" type="url" v-model.trim="url" placeholder="https://www.youtube.com/watch?v=...">
+      <p><button class="primary" :disabled="uploading || (!file && !url)" @click="submit">
+        <span class="spinner" v-if="uploading"></span>{{ uploading ? 'Завантажую…' : 'Почати' }}</button></p>
+    </div>
+    <div v-else-if="job.status === 'error'">
+      <div class="note bad">{{ job.error }}</div>
+      <button @click="reset">Спробувати з іншим відео</button>
+    </div>
+    <div v-else>
+      <p><span class="spinner"></span>{{ statusLabel }}</p>
+      <p class="muted">{{ job.source.name }}. Транскрипція йде на сервері, сторінку можна не закривати.</p>
+    </div>
+  </section>
+
+  <!-- Етап 2 -->
+  <section class="card" v-if="step >= 2">
+    <div class="panel-head">
+      <h2>2. Перевірте транскрипт</h2>
+      <span class="muted mono">{{ job.source.name }} · {{ durationLabel }} · LLM ${{ job.cost_usd.toFixed(3) }}
+        <button class="small" @click="reset">Нове відео</button></span>
+    </div>
+    <p class="muted">Це єдине джерело фактів для всіх трьох публікацій. Звірте з відео імена, посади й числа: розпізнавання мовлення помиляється в них найчастіше.</p>
+    <textarea rows="12" v-model="transcriptDraft" aria-label="Транскрипт"></textarea>
+    <h3>Числа в транскрипті</h3>
+    <div class="chips"><span class="chip" v-for="n in transcriptNumbers" :key="n">{{ n }}</span>
+      <span class="muted" v-if="!transcriptNumbers.length">Цифр немає. Якщо у відео звучали числа, вони записані словами.</span></div>
+    <p class="row">
+      <button class="primary" :disabled="factsBusy || !transcriptDraft.trim()" @click="buildFacts">
+        <span class="spinner" v-if="factsBusy"></span>{{ job.facts ? 'Зберегти правки й перебудувати факти' : 'Транскрипт правильний, далі' }}</button>
+      <span class="muted" v-if="job.facts && transcriptDirty">Транскрипт змінено: факти й пакети буде побудовано заново.</span>
+    </p>
+  </section>
+
+  <!-- Етап 3 -->
+  <template v-if="step === 3">
+    <section class="card">
+      <div class="panel-head">
+        <h2>3. Картка фактів</h2>
+        <a :href="'/api/jobs/' + job.id + '/export'" target="_blank" rel="noopener">Експорт усіх пакетів</a>
+      </div>
+      <div class="row" v-if="job.facts.stories.length > 1">
+        <label for="story" style="margin:0">У відео кілька сюжетів. Оберіть, для якого робити пакет:</label>
+        <select id="story" class="grow" v-model="storyId">
+          <option v-for="s in job.facts.stories" :key="s.id" :value="s.id">{{ s.title }}</option>
+        </select>
+      </div>
+      <div class="note bad" v-if="!job.facts.stories.length">Модель не знайшла у транскрипті жодного сюжету. Перевірте транскрипт.</div>
+      <template v-if="story">
+        <p>{{ story.summary }}</p>
+        <div class="note warn" v-if="story.missing.length"><b>Чого бракує у відео:</b> {{ story.missing.join('; ') }}</div>
+        <details>
+          <summary>Факти, числа, люди й цитати з підтвердженням ({{ story.facts.length + story.numbers.length }})</summary>
+          <h3>Числа</h3>
+          <table><tr v-for="(n, i) in story.numbers" :key="'n' + i"><th class="mono">{{ n.value }}</th><td>{{ n.meaning }}<br><q>{{ n.quote }}</q></td></tr></table>
+          <h3>Факти</h3>
+          <table><tr v-for="(f, i) in story.facts" :key="'f' + i"><td>{{ f.claim }}<br><q>{{ f.quote }}</q></td></tr></table>
+          <h3>Люди й організації</h3>
+          <table><tr v-for="(p, i) in story.people" :key="'p' + i"><th>{{ p.name }}</th><td>{{ p.role || 'посаду у відео не названо' }}</td></tr></table>
+          <template v-if="story.quotes.length"><h3>Цитати</h3>
+          <table><tr v-for="(c, i) in story.quotes" :key="'c' + i"><th>{{ c.speaker || 'спікер не названий' }}</th><td>{{ c.text }}</td></tr></table></template>
+        </details>
+        <p><button class="primary" :disabled="anyGenBusy" @click="generateAll">
+          <span class="spinner" v-if="anyGenBusy"></span>Згенерувати всі три пакети</button></p>
+      </template>
+    </section>
+
+    <div class="grid3" v-if="story">
+      <section class="card" v-for="p in platforms" :key="p.key">
+        <div class="panel-head">
+          <h2>{{ p.label }}</h2>
+          <button class="small" :disabled="gen[p.key]" @click="generate(p.key)">
+            <span class="spinner" v-if="gen[p.key]"></span>{{ pkg(p.key) ? 'Перегенерувати' : 'Згенерувати' }}</button>
+        </div>
+        <input type="text" v-model="comments[p.key]" :aria-label="'Побажання для ' + p.label"
+               placeholder="Побажання до нового варіанта (необов'язково)">
+
+        <template v-if="pkg(p.key)">
+          <div v-for="f in p.fields" :key="f.k">
+            <label :for="p.key + f.k">{{ f.label }}
+              <span class="count" :class="{over: f.limit && fieldLen(p.key, f) > f.limit}">{{ fieldLen(p.key, f) }}<template v-if="f.limit"> / {{ f.limit }}</template></span></label>
+            <textarea :id="p.key + f.k" :rows="f.rows" v-model="drafts[p.key][f.k]" @change="savePackage(p.key)"></textarea>
+          </div>
+
+          <template v-if="p.key === 'telegram'">
+            <h3>Як виглядатиме пост</h3>
+            <div class="preview" v-html="telegramPreview"></div>
+          </template>
+
+          <div class="note warn" v-if="pkg(p.key).data.missing_data.length"><b>Бракує у відео:</b> {{ pkg(p.key).data.missing_data.join('; ') }}</div>
+
+          <h3>Перевірка фактів</h3>
+          <div class="note warn" v-for="(w, i) in pkg(p.key).warnings" :key="'w' + i">{{ w.text }}</div>
+          <div class="note bad" v-for="(s, i) in pkg(p.key).issues" :key="'s' + i">«{{ s.fragment }}»: {{ s.problem }}</div>
+          <div class="note ok" v-if="!pkg(p.key).warnings.length && !pkg(p.key).issues.length && !pkg(p.key).issues_stale">Розбіжностей з транскриптом не знайдено.</div>
+          <p class="row" v-if="pkg(p.key).issues_stale">
+            <span class="muted">Текст змінено після перевірки.</span>
+            <button class="small" :disabled="verifyBusy[p.key]" @click="verify(p.key)"><span class="spinner" v-if="verifyBusy[p.key]"></span>Перевірити ще раз</button>
+          </p>
+
+          <template v-if="p.photo">
+            <h3>Фото-обкладинка</h3>
+            <div class="chips">
+              <button class="small" v-for="q in pkg(p.key).data.photo_queries" :key="q" @click="searchPhotos(p.key, q)">{{ q }}</button>
+            </div>
+            <div class="row" style="margin-top:6px">
+              <input class="grow" type="text" v-model="photoQuery[p.key]" placeholder="Свій запит англійською" @keyup.enter="searchPhotos(p.key, photoQuery[p.key])">
+              <button class="small" :disabled="photoBusy[p.key]" @click="searchPhotos(p.key, photoQuery[p.key])"><span class="spinner" v-if="photoBusy[p.key]"></span>Шукати</button>
+            </div>
+            <div class="photos">
+              <button v-for="ph in photoResults[p.key]" :key="ph.image" :class="{sel: isChosen(p.key, ph)}"
+                      :title="ph.title + ' · ' + ph.source" @click="pickPhoto(p.key, ph)"><img :src="ph.thumb" :alt="ph.title" loading="lazy"></button>
+            </div>
+            <p class="muted" v-if="photoSearched[p.key] && !photoResults[p.key].length">Нічого не знайдено. Спробуйте загальніший запит.</p>
+            <div class="chosen" v-if="pkg(p.key).data.photo">
+              <img :src="pkg(p.key).data.photo.thumb" :alt="pkg(p.key).data.photo.title">
+              <p class="muted">{{ pkg(p.key).data.photo.author }} · {{ pkg(p.key).data.photo.license }} ·
+                <a :href="pkg(p.key).data.photo.page" target="_blank" rel="noopener">{{ pkg(p.key).data.photo.source }}</a> ·
+                <a :href="pkg(p.key).data.photo.image" target="_blank" rel="noopener">оригінал</a></p>
+            </div>
+          </template>
+
+          <p><button class="small" @click="copy(p.key)">{{ copied === p.key ? 'Скопійовано' : 'Копіювати текст' }}</button></p>
+        </template>
+        <p class="muted" v-else-if="!gen[p.key]">Ще не згенеровано.</p>
+      </section>
+    </div>
+  </template>
+</div>
+
+<script>
+const { createApp } = Vue;
+const NUM_RE = /\d{1,3}(?:[  ]\d{3})+(?:[.,]\d+)?(?!\d)|\d+(?:[.,]\d+)*/g;
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const three = v => ({ youtube: v(), telegram: v(), facebook: v() });
+
+createApp({
+  data() {
+    return {
+      cfg: null, job: null, error: '', file: null, url: '', uploading: false, timer: null,
+      transcriptDraft: '', factsBusy: false, storyId: '', copied: '',
+      gen: three(() => false), verifyBusy: three(() => false), photoBusy: three(() => false),
+      photoSearched: three(() => false), comments: three(() => ''), photoQuery: three(() => ''),
+      photoResults: three(() => []), drafts: three(() => ({})),
+      platforms: [
+        { key: 'youtube', label: 'YouTube', photo: false, fields: [
+          { k: 'title', label: 'Назва', rows: 2, limit: 100 },
+          { k: 'description', label: 'Опис', rows: 9 },
+          { k: 'tags', label: 'Теги через кому', rows: 3, limit: 500 }] },
+        { key: 'telegram', label: 'Telegram', photo: true, fields: [{ k: 'text', label: 'Текст поста (** — жирний)', rows: 10 }] },
+        { key: 'facebook', label: 'Facebook · EN, США', photo: true, fields: [{ k: 'text', label: 'Post text', rows: 12 }] },
+      ],
+    };
+  },
+  computed: {
+    step() {
+      if (!this.job || this.job.status !== 'ready') return 1;
+      return this.job.facts ? 3 : 2;
+    },
+    statusLabel() {
+      return { queued: 'У черзі…', extracting: 'Готую аудіодоріжку…', transcribing: 'Розпізнаю мовлення…' }[this.job.status] || this.job.status;
+    },
+    durationLabel() {
+      const s = Math.round(this.job.duration || 0);
+      return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    },
+    transcriptDirty() { return this.transcriptDraft.trim() !== this.job.transcript; },
+    transcriptNumbers() { return [...new Set(this.transcriptDraft.match(NUM_RE) || [])]; },
+    story() { return this.job.facts ? this.job.facts.stories.find(s => s.id === this.storyId) : null; },
+    anyGenBusy() { return Object.values(this.gen).some(Boolean); },
+    missingStyles() {
+      if (!this.cfg) return [];
+      return Object.entries(this.cfg.style_examples).filter(([, ok]) => !ok).map(([k]) => k);
+    },
+    telegramPreview() {
+      const body = esc((this.drafts.telegram.text || '').trimEnd()).replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>');
+      const footer = esc(this.cfg.telegram_footer).replace(/\[([^\]]+)\]\((https:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      return body + '\n\n' + footer;
+    },
+  },
+  methods: {
+    async api(method, path, body) {
+      const opts = { method };
+      if (body instanceof FormData) opts.body = body;
+      else if (body) { opts.body = JSON.stringify(body); opts.headers = { 'Content-Type': 'application/json' }; }
+      const resp = await fetch(path, opts);
+      if (!resp.ok) {
+        const text = await resp.text();
+        let msg = text;
+        try { msg = JSON.parse(text).detail || text; } catch (e) { /* звичайний текст */ }
+        throw new Error(typeof msg === 'string' ? msg : JSON.stringify(msg));
+      }
+      return resp.json();
+    },
+    async run(flagObj, key, fn) {
+      flagObj[key] = true; this.error = '';
+      try { await fn(); } catch (e) { this.error = e.message; } finally { flagObj[key] = false; }
+    },
+    setJob(job, syncAll) {
+      const firstReady = job.status === 'ready' && (!this.job || this.job.status !== 'ready' || this.job.id !== job.id);
+      this.job = job;
+      if (firstReady) this.transcriptDraft = job.transcript;
+      if (job.facts && !job.facts.stories.some(s => s.id === this.storyId)) this.storyId = (job.facts.stories[0] || {}).id || '';
+      if (syncAll) for (const p of this.platforms) this.syncDraft(p.key);
+    },
+    syncDraft(p) {
+      const pkg = this.pkg(p);
+      if (!pkg) { this.drafts[p] = {}; return; }
+      const d = pkg.data;
+      this.drafts[p] = p === 'youtube' ? { title: d.title, description: d.description, tags: d.tags.join(', ') } : { text: d.text };
+    },
+    pkg(p) {
+      const pkg = this.job && this.job.packages[p];
+      return pkg && pkg.story_id === this.storyId ? pkg : null;
+    },
+    fieldLen(p, f) {
+      const v = this.drafts[p][f.k] || '';
+      return f.k === 'tags' ? v.split(',').map(t => t.trim()).filter(Boolean).join(',').length : v.length;
+    },
+    draftData(p) {
+      const d = this.drafts[p];
+      return p === 'youtube'
+        ? { title: d.title, description: d.description, tags: d.tags.split(',').map(t => t.trim()).filter(Boolean) }
+        : { text: d.text };
+    },
+    async submit() {
+      await this.run(this, 'uploading', async () => {
+        const form = new FormData();
+        if (this.file) form.append('file', this.file); else form.append('url', this.url);
+        this.setJob(await this.api('POST', '/api/jobs', form));
+        location.hash = this.job.id;
+        this.poll();
+      });
+    },
+    poll() {
+      clearTimeout(this.timer);
+      if (!this.job || ['ready', 'error'].includes(this.job.status)) return;
+      this.timer = setTimeout(async () => {
+        try { this.setJob(await this.api('GET', '/api/jobs/' + this.job.id), true); } catch (e) { this.error = e.message; }
+        this.poll();
+      }, 2000);
+    },
+    reset() {
+      clearTimeout(this.timer);
+      Object.assign(this, { job: null, file: null, url: '', transcriptDraft: '', storyId: '', error: '' });
+      this.photoResults = three(() => []); this.drafts = three(() => ({})); this.comments = three(() => '');
+      history.replaceState(null, '', location.pathname);
+    },
+    async buildFacts() {
+      await this.run(this, 'factsBusy', async () => {
+        const base = '/api/jobs/' + this.job.id;
+        if (this.transcriptDirty) this.setJob(await this.api('PUT', base + '/transcript', { text: this.transcriptDraft }), true);
+        this.setJob(await this.api('POST', base + '/facts'), true);
+        this.photoResults = three(() => []);
+      });
+    },
+    async generate(p) {
+      await this.run(this.gen, p, async () => {
+        this.setJob(await this.api('POST', `/api/jobs/${this.job.id}/packages/${p}`, { story_id: this.storyId, comment: this.comments[p] }));
+        this.syncDraft(p);
+      });
+    },
+    generateAll() { return Promise.all(this.platforms.map(p => this.generate(p.key))); },
+    async savePackage(p) {
+      try { this.setJob(await this.api('PUT', `/api/jobs/${this.job.id}/packages/${p}`, { data: this.draftData(p) })); }
+      catch (e) { this.error = e.message; }
+    },
+    async verify(p) {
+      await this.run(this.verifyBusy, p, async () => {
+        this.setJob(await this.api('POST', `/api/jobs/${this.job.id}/packages/${p}/verify`));
+      });
+    },
+    async searchPhotos(p, q) {
+      if (!q || !q.trim()) return;
+      this.photoQuery[p] = q;
+      await this.run(this.photoBusy, p, async () => {
+        const res = await this.api('GET', '/api/photos?q=' + encodeURIComponent(q));
+        this.photoResults[p] = res.photos; this.photoSearched[p] = true;
+        if (res.errors.length && !res.photos.length) this.error = 'Пошук фото: ' + res.errors.join('; ');
+      });
+    },
+    isChosen(p, ph) { const c = this.pkg(p).data.photo; return !!c && c.image === ph.image; },
+    async pickPhoto(p, ph) {
+      try { this.setJob(await this.api('PUT', `/api/jobs/${this.job.id}/packages/${p}`, { data: { ...this.draftData(p), photo: ph } })); }
+      catch (e) { this.error = e.message; }
+    },
+    async copy(p) {
+      const d = this.draftData(p);
+      let text = p === 'youtube' ? `${d.title}\n\n${d.description}\n\n${d.tags.join(', ')}` : d.text;
+      if (p === 'telegram') text = text.trimEnd() + '\n\n' + this.cfg.telegram_footer;   // підпис каналу йде разом із постом
+      try { await navigator.clipboard.writeText(text); this.copied = p; setTimeout(() => { this.copied = ''; }, 1500); }
+      catch (e) { this.error = 'Браузер не дав доступу до буфера обміну. Скопіюйте текст вручну.'; }
+    },
+  },
+  watch: { storyId() { if (this.job) for (const p of this.platforms) this.syncDraft(p.key); } },
+  async mounted() {
+    try {
+      this.cfg = await this.api('GET', '/api/config');
+      const id = location.hash.slice(1);
+      if (id) { this.setJob(await this.api('GET', '/api/jobs/' + id), true); this.poll(); }
+    } catch (e) { this.error = e.message; history.replaceState(null, '', location.pathname); }
+  },
+}).mount('#app');
+</script>
+</body>
+</html>
