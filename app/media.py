@@ -49,7 +49,7 @@ def download_from_url(url: str, job_dir: Path) -> tuple[Path, dict]:
 
 def extract_audio(src: Path, dst: Path) -> None:
     """Будь-яке відео чи аудіо → WAV 16 кГц моно, як очікує Whisper."""
-    cmd = ["ffmpeg", "-y", "-i", str(src), "-vn", "-ac", "1", "-ar", "16000", str(dst)]
+    cmd = ["ffmpeg", "-y", "-i", str(src), "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(dst)]
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True)
     except FileNotFoundError as exc:

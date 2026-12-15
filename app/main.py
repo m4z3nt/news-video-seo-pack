@@ -277,9 +277,11 @@ async def get_config():
     return {
         "gen_model": config.GEN_MODEL,
         "check_model": config.CHECK_MODEL,
-        "whisper": f"{config.WHISPER_MODEL} ({config.WHISPER_DEVICE})",
+        "whisper": (f"whisper.cpp · {Path(config.WHISPER_CPP_MODEL).stem}" if config.WHISPER_BACKEND == "cpp"
+                    else f"{config.WHISPER_MODEL} ({config.WHISPER_DEVICE})"),
         "has_api_key": bool(config.ANTHROPIC_API_KEY),
         "pexels": bool(config.PEXELS_API_KEY),
+        "pixabay": bool(config.PIXABAY_API_KEY),
         "style_examples": pipeline.style_status(),
         "telegram_footer": config.TELEGRAM_FOOTER,
         "limits": {"youtube_title": config.YOUTUBE_TITLE_LIMIT, "youtube_tags": config.YOUTUBE_TAGS_LIMIT,

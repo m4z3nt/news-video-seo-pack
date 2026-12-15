@@ -1,4 +1,4 @@
-"""Пошук реальних фото на безкоштовних ресурсах: Wikimedia Commons (без ключа) і Pexels (з ключем).
+"""Пошук реальних фото на безкоштовних ресурсах: Wikimedia Commons (без ключа), Pixabay і Pexels (з ключем).
 
 Повертаємо кандидатів з автором і ліцензією. Обирає людина: модель не бачить картинок
 і не може гарантувати, що на фото саме те, про що новина.
@@ -71,17 +71,38 @@ async def search_pexels(client: httpx.AsyncClient, query: str, limit: int = 8) -
     } for p in resp.json().get("photos", [])]
 
 
+async def search_pixabay(client: httpx.AsyncClient, query: str, limit: int = 8) -> list[dict]:
+    if not config.PIXABAY_API_KEY:
+        return []
+    resp = await client.get("https://pixabay.com/api/", params={
+        "key": config.PIXABAY_API_KEY, "q": query, "image_type": "photo",
+        "orientation": "horizontal", "min_width": 1000, "safesearch": "true", "per_page": max(limit, 3),
+    })
+    resp.raise_for_status()
+    return [{
+        "source": "Pixabay",
+        "title": p.get("tags") or "Photo",
+        "thumb": p.get("webformatURL") or p.get("previewURL"),
+        "image": p.get("largeImageURL"),
+        "page": p.get("pageURL"),
+        "author": p.get("user") or "автор не вказаний",
+        "license": "Pixabay Content License",
+        "width": p.get("imageWidth"), "height": p.get("imageHeight"),
+    } for p in resp.json().get("hits", [])[:limit]]
+
+
 async def search(query: str) -> dict:
-    """Шукає в обох джерелах одночасно. Збій одного джерела не ламає інше."""
+    """Шукає в усіх джерелах одночасно. Збій одного джерела не ламає інші."""
     query = query.strip()[:120]
     if not query:
         return {"photos": [], "errors": []}
     async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
         results = await asyncio.gather(
-            search_wikimedia(client, query), search_pexels(client, query), return_exceptions=True,
+            search_wikimedia(client, query), search_pixabay(client, query), search_pexels(client, query),
+            return_exceptions=True,
         )
     photos, errors = [], []
-    for name, result in zip(("Wikimedia Commons", "Pexels"), results):
+    for name, result in zip(("Wikimedia Commons", "Pixabay", "Pexels"), results):
         if isinstance(result, Exception):
             errors.append(f"{name}: {result}")
         else:

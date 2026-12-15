@@ -32,10 +32,15 @@ WHISPER_MODEL = os.getenv("WHISPER_MODEL", "large-v3")
 WHISPER_DEVICE = os.getenv("WHISPER_DEVICE", "cuda")         # cuda | cpu | auto
 WHISPER_COMPUTE = os.getenv("WHISPER_COMPUTE", "float16")    # для cpu: int8
 WHISPER_LANGUAGE = os.getenv("WHISPER_LANGUAGE", "uk")
-WHISPER_PROMPT = os.getenv("WHISPER_PROMPT", "")             # підказка з власними назвами, необов'язково
+WHISPER_PROMPT = os.getenv("WHISPER_PROMPT", "")
+# Рушій транскрипції: faster (faster-whisper у Python) або cpp (готовий whisper.cpp, напр. CUDA-збірка під Windows)
+WHISPER_BACKEND = os.getenv("WHISPER_BACKEND", "faster").strip().lower()
+WHISPER_CPP_BIN = os.getenv("WHISPER_CPP_BIN", "")       # шлях до whisper-cli(.exe)
+WHISPER_CPP_MODEL = os.getenv("WHISPER_CPP_MODEL", "")   # шлях до ggml-*.bin             # підказка з власними назвами, необов'язково
 
 # --- Фото ---
 PEXELS_API_KEY = os.getenv("PEXELS_API_KEY", "")
+PIXABAY_API_KEY = os.getenv("PIXABAY_API_KEY", "")
 CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "")               # для User-Agent запитів до Wikimedia
 
 # --- Доступ ---

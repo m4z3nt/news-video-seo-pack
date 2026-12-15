@@ -8,3 +8,6 @@ faster-whisper>=1.1
 yt-dlp>=2025.1
 beautifulsoup4>=4.12
 pytest>=8.0
+# Відеокарта NVIDIA на Windows/Linux: бібліотеки CUDA для faster-whisper
+nvidia-cublas-cu12; platform_system != "Darwin"
+nvidia-cudnn-cu12==9.*; platform_system != "Darwin"
